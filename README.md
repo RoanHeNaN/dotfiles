@@ -95,7 +95,15 @@ bash ~/code/dotfiles/install/iterm2.sh
 bash ~/code/dotfiles/install/doris-thirdparty.sh
 bash ~/code/dotfiles/install/doris-workspace.sh
 bash ~/code/dotfiles/install/clickhouse-workspace.sh
+bash ~/code/dotfiles/install/claude-skills.sh
 ```
+
+## Claude Code skills
+
+- Tracked user-level skills live under `claude/skills/`
+- They are symlinked into `~/.claude/skills/<name>` so Claude Code picks them up globally
+- Link or repair them with: `bash ~/code/dotfiles/install/claude-skills.sh`
+- `local-db-cluster`: drives the local Doris / ClickHouse cluster commands (deploy, start/stop/restart, rebuild, client, status) for debugging freshly built code
 
 ### ldb_toolchain versions
 
