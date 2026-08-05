@@ -17,8 +17,10 @@ Runtime commands
   ports_doris   wrapper of ports-doris (shell function)
   restart-fe    restart FE (default uses --daemon)
   restart-be    restart BE (default uses --daemon)
+  restart-doris restart FE, then BE (default uses --daemon)
   restart_fe    wrapper of restart-fe (shell function)
   restart_be    wrapper of restart-be (shell function)
+  restart_doris wrapper of restart-doris (shell function)
 
 Cluster management
   rebuild-doris [-y|--yes]

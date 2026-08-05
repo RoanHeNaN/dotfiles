@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_doris-common.sh"
+
+echo "Restarting local Doris cluster (FE, then BE)"
+doris_restart_component fe "$@"
+doris_restart_component be "$@"

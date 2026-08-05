@@ -62,6 +62,10 @@ restart_be() {
     _run_dotfiles_bin restart-be "$@"
 }
 
+restart_doris() {
+    _run_dotfiles_bin restart-doris "$@"
+}
+
 rebuild_doris() {
     _run_dotfiles_bin rebuild-doris "$@"
 }
