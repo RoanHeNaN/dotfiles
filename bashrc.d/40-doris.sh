@@ -50,6 +50,42 @@ add_be() {
     _run_dotfiles_bin add-be "$@"
 }
 
+start_fe() {
+    _run_dotfiles_bin start-fe "$@"
+}
+
+start_be() {
+    _run_dotfiles_bin start-be "$@"
+}
+
+start_doris() {
+    _run_dotfiles_bin start-doris "$@"
+}
+
+stop_fe() {
+    _run_dotfiles_bin stop-fe "$@"
+}
+
+stop_be() {
+    _run_dotfiles_bin stop-be "$@"
+}
+
+stop_doris() {
+    _run_dotfiles_bin stop-doris "$@"
+}
+
+status_fe() {
+    _run_dotfiles_bin status-fe "$@"
+}
+
+status_be() {
+    _run_dotfiles_bin status-be "$@"
+}
+
+status_doris() {
+    _run_dotfiles_bin status-doris "$@"
+}
+
 help_doris() {
     _run_dotfiles_bin help-doris "$@"
 }

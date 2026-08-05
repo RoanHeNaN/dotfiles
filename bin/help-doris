@@ -15,12 +15,22 @@ Runtime commands
   help-doris    show this help
   ports-doris   print FE/BE ports from workspace conf files
   ports_doris   wrapper of ports-doris (shell function)
+  start-fe / start-be / start-doris
+      start FE, BE, or both (default uses --daemon)
+  stop-fe / stop-be / stop-doris [--grace]
+      stop FE, BE, or both; cluster stop order is BE then FE
   restart-fe    restart FE (default uses --daemon)
   restart-be    restart BE (default uses --daemon)
   restart-doris restart FE, then BE (default uses --daemon)
+  status-fe / status-be / status-doris
+      show PID and key port status for FE, BE, or both
+  start_fe / start_be / start_doris
+  stop_fe / stop_be / stop_doris
   restart_fe    wrapper of restart-fe (shell function)
   restart_be    wrapper of restart-be (shell function)
   restart_doris wrapper of restart-doris (shell function)
+  status_fe / status_be / status_doris
+      shell-function wrappers for the matching status commands
 
 Cluster management
   rebuild-doris [-y|--yes]

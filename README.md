@@ -234,16 +234,22 @@ After reloading shell, these helpers are available:
   - `help_doris` - wrapper for `bin/help-doris`
   - `client_doris` - wrapper for `bin/client-doris`
   - `add_be` - wrapper for `bin/add-be`
+  - `start_fe` / `start_be` / `start_doris`
+  - `stop_fe` / `stop_be` / `stop_doris`
   - `restart_fe` - wrapper for `bin/restart-fe`
   - `restart_be` - wrapper for `bin/restart-be`
   - `restart_doris` - wrapper for `bin/restart-doris`
+  - `status_fe` / `status_be` / `status_doris`
   - `rebuild_doris` - wrapper for `bin/rebuild-doris`
 - Executables in `bin/`:
   - `help-doris` - show Doris shortcut usage
   - `ports-doris` - read and print FE/BE ports from `~/workspace/doris/{fe,be}/conf`
+  - `start-fe`, `start-be`, `start-doris` - start FE, BE, or both (daemonized by default)
+  - `stop-fe`, `stop-be`, `stop-doris [--grace]` - stop FE, BE, or both
   - `restart-fe` - restart FE (`stop_fe.sh` then `start_fe.sh --daemon` by default)
   - `restart-be` - restart BE (`stop_be.sh` then `start_be.sh --daemon` by default)
   - `restart-doris` - restart FE, then BE (both daemonized by default)
+  - `status-fe`, `status-be`, `status-doris` - show component PID and key-port status
   - `client-doris` - connect to Doris FE query port with mysql client:
   - `mysql -h 127.0.0.1 -P <query_port_from_fe.conf> -uroot`
   - `add-be [host] [heartbeat_port]` - run `ALTER SYSTEM ADD BACKEND` via FE query port

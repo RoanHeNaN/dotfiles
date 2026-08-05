@@ -4,7 +4,7 @@
 #
 # Lists the command families added by ~/code/dotfiles/bin and the matching
 # shell helpers from bashrc.d. For component-specific detail see `help-ch`
-# (ClickHouse) and `doris-help` (Doris).
+# (ClickHouse) and `help-doris` (Doris).
 
 set -euo pipefail
 
@@ -46,9 +46,11 @@ row "add-clickhouse-s3-monitoring" "Provision the S3-disk + S3/query-performance
 
 hdr "Doris  (see help-doris for detail)"
 row "help-doris / ports-doris"  "Doris usage and port map"
+row "start-doris / stop-doris"  "Start / stop the local Doris FE + BE"
+row "restart-doris / status-doris" "Restart / show Doris FE + BE status"
 row "rebuild-doris"             "Destroy and rebuild the local Doris cluster"
 row "client-doris [args...]"    "Connect to FE with the mysql client"
-row "add-be / restart-be / restart-fe" "Register a BE / restart BE / restart FE"
+row "add-be / *-fe / *-be"      "Register a BE / manage one Doris component"
 
 hdr "Misc"
 row "use-ldb [version]"      "List / switch the active ldb_toolchain version"
