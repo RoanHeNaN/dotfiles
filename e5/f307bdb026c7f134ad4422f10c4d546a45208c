@@ -1,0 +1,24 @@
+bin/start-jenkins
+  s_8e6221f62d547e::t_1c40c3f5b42c68 1-9,11-24,31-50
+  s_8e6221f62d547e::t_5f9898b6b48c10 10
+  s_8e6221f62d547e::t_ee6609b731f606 25-30
+README.md
+  s_8e6221f62d547e::t_239d5ed732ad3e 323-333
+  s_8e6221f62d547e::t_ce963708ea0b54 334
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "e5f307bdb026c7f134ad4422f10c4d546a45208c",
+  "prompts": {},
+  "sessions": {
+    "s_8e6221f62d547e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a18664-fec5-73a0-aacd-849d15adc538",
+        "model": "gpt-6-sol"
+      },
+      "human_author": "zhiqiang-hhhh <seuhezhiqiang@163.com>"
+    }
+  }
+}
