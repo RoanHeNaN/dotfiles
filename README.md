@@ -320,6 +320,18 @@ After reloading shell, these helpers are available:
 When `node1.xml` or `node2.xml` exists, `start-ch` defaults to `all`.
 Use `start-ch single` to start `conf/config.xml`.
 
+## Local Jenkins
+
+Run `start-jenkins` to launch the local Jenkins instance in the background at
+`http://127.0.0.1:8080/`. Running it again reports the existing instance.
+The script uses Java 21 from `/opt/homebrew/opt/openjdk@21/bin/java` and
+`/opt/homebrew/opt/jenkins-lts/libexec/jenkins.war`, matching this Mac's
+current installation. Jenkins data stays in `~/.jenkins`; output goes to
+`~/.jenkins/jenkins.log`.
+
+Set `JENKINS_JAVA_BIN`, `JENKINS_WAR`, `JENKINS_HOME`, `JENKINS_PORT`, or
+`JENKINS_LOG` to use other local paths or a different port.
+
 ## Local MinIO as a ClickHouse S3 disk
 
 Run a local MinIO instance and use it as the object-storage target for a
