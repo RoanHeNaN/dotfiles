@@ -193,7 +193,6 @@ clickhouse_start_node() {
     local pid_file
     local stdout_file
     local stderr_file
-    local old_pwd
     local pid
 
     binary="$(clickhouse_binary)"
@@ -220,11 +219,12 @@ clickhouse_start_node() {
     mkdir -p "$(dirname "$stdout_file")" "$(dirname "$stderr_file")"
 
     echo "Starting ClickHouse $node with config: $conf_file"
-    old_pwd="$PWD"
-    cd "$(clickhouse_workspace_dir)"
+    if ! cd "$(clickhouse_workspace_dir)" 2>/dev/null; then
+        echo "failed to cd into ClickHouse workspace: $(clickhouse_workspace_dir)" >&2
+        return 1
+    fi
     "$binary" server "--config-file=${conf_file}" >"$stdout_file" 2>"$stderr_file" &
     pid="$!"
-    cd "$old_pwd"
     printf '%s\n' "$pid" > "$pid_file"
 
     sleep 1
@@ -303,6 +303,17 @@ zookeeper_server_script() {
 
 zookeeper_config_path() {
     printf '%s\n' "$(clickhouse_zookeeper_home)/conf/zoo.cfg"
+}
+
+zookeeper_safe_workdir() {
+    local zk_home
+    zk_home="$(clickhouse_zookeeper_home)"
+
+    if [[ -d "$zk_home" ]]; then
+        printf '%s\n' "$zk_home"
+    else
+        printf '%s\n' "$HOME"
+    fi
 }
 
 zookeeper_conf_get() {
@@ -392,9 +403,18 @@ zookeeper_status_summary() {
 zookeeper_start() {
     local server_script
     local config_file
+    local data_dir
+    local data_log_dir
+    local logs_dir
+    local workdir
     local i
     server_script="$(zookeeper_server_script)"
     config_file="$(zookeeper_config_path)"
+    data_dir="$(zookeeper_conf_get dataDir "$(clickhouse_zookeeper_home)/data")"
+    data_log_dir="$(zookeeper_conf_get dataLogDir "")"
+    logs_dir="$(clickhouse_zookeeper_home)/logs"
+    workdir="$(zookeeper_safe_workdir)"
+    cd "$workdir"
 
     if [[ ! -x "$server_script" ]]; then
         echo "missing executable ZooKeeper server script: $server_script" >&2
@@ -408,6 +428,11 @@ zookeeper_start() {
     if zookeeper_is_running; then
         zookeeper_status_summary
         return 0
+    fi
+
+    mkdir -p "$data_dir" "$logs_dir"
+    if [[ -n "$data_log_dir" ]]; then
+        mkdir -p "$data_log_dir"
     fi
 
     echo "Starting ZooKeeper with config: $config_file"
@@ -435,8 +460,11 @@ zookeeper_start() {
 zookeeper_stop() {
     local server_script
     local config_file
+    local workdir
     server_script="$(zookeeper_server_script)"
     config_file="$(zookeeper_config_path)"
+    workdir="$(zookeeper_safe_workdir)"
+    cd "$workdir"
 
     if [[ ! -x "$server_script" ]]; then
         echo "missing executable ZooKeeper server script: $server_script" >&2

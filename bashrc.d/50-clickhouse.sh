@@ -34,6 +34,10 @@ deploy_ch() {
     _run_dotfiles_clickhouse_bin deploy-ch "$@"
 }
 
+build_ch() {
+    _run_dotfiles_clickhouse_bin build-ch "$@"
+}
+
 start_ch() {
     _run_dotfiles_clickhouse_bin start-ch "$@"
 }
@@ -48,6 +52,10 @@ restart_ch() {
 
 status_ch() {
     _run_dotfiles_clickhouse_bin status-ch "$@"
+}
+
+deploy_zk() {
+    _run_dotfiles_clickhouse_bin deploy-zk "$@"
 }
 
 start_zk() {

@@ -10,10 +10,17 @@ Naming
   component: ch, zk
 
 Workspace
-  deploy-ch
+  build-ch [debug|release] [target]
+      build ClickHouse; debug configures build-debug with -O0 -g
+  deploy-ch [debug|release] [override]
       prepare ~/workspace/clickhouse and link bin/clickhouse to a built binary
+      debug uses ~/code/ClickHouse/build-debug/programs/clickhouse
+      release uses ~/code/ClickHouse/build/programs/clickhouse
+      override deletes workspace storage/logs/run before deploying
 
 ZooKeeper
+  deploy-zk [override]
+      check ZooKeeper workspace; override deletes data/log state while stopped
   start-zk
   stop-zk
   restart-zk

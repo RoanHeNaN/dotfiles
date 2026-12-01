@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+CLICKHOUSE_SOURCE_DIR="${CLICKHOUSE_SOURCE_DIR:-$HOME/code/ClickHouse}"
+CLICKHOUSE_DEBUG_BUILD_DIR="${CLICKHOUSE_DEBUG_BUILD_DIR:-$CLICKHOUSE_SOURCE_DIR/build-debug}"
+CLICKHOUSE_RELEASE_BUILD_DIR="${CLICKHOUSE_RELEASE_BUILD_DIR:-$CLICKHOUSE_SOURCE_DIR/build}"
+CLICKHOUSE_GENERATE_DSYM="${CLICKHOUSE_GENERATE_DSYM:-1}"
+
+usage() {
+    cat <<'EOF'
+Usage: build-ch [debug|release] [target] [cmake-build-args...]
+
+Build a local ClickHouse target.
+
+Build selectors:
+  debug      configure build-debug with -O0 -g, then build
+  release    build the existing build/ tree; configure it only if missing
+
+Defaults:
+  target     clickhouse (arguments starting with "-" are passed to cmake --build)
+
+Environment overrides:
+  CLICKHOUSE_SOURCE_DIR=/path/to/ClickHouse
+  CLICKHOUSE_DEBUG_BUILD_DIR=/path/to/build-debug
+  CLICKHOUSE_RELEASE_BUILD_DIR=/path/to/build
+  CLICKHOUSE_BUILD_TARGET=clickhouse
+  CLICKHOUSE_GENERATE_DSYM=0   skip macOS dSYM generation after a debug build
+EOF
+}
+
+selector="${1:-debug}"
+case "$selector" in
+    debug|release)
+        shift || true
+        ;;
+    -h|--help)
+        usage
+        exit 0
+        ;;
+    *)
+        echo "unknown build-ch selector: $selector" >&2
+        usage >&2
+        exit 2
+        ;;
+esac
+
+# A leading "-" argument (e.g. -j8) is a build arg, not a target.
+target="${CLICKHOUSE_BUILD_TARGET:-clickhouse}"
+if [[ "$#" -gt 0 && "$1" != -* ]]; then
+    target="$1"
+    shift
+fi
+
+if [[ ! -d "$CLICKHOUSE_SOURCE_DIR" ]]; then
+    echo "missing ClickHouse source directory: $CLICKHOUSE_SOURCE_DIR" >&2
+    exit 1
+fi
+
+case "$selector" in
+    debug)
+        build_dir="$CLICKHOUSE_DEBUG_BUILD_DIR"
+        cmake -S "$CLICKHOUSE_SOURCE_DIR" -B "$build_dir" \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DENABLE_BUILD_PATH_MAPPING=OFF \
+            -DCMAKE_C_FLAGS_DEBUG="-O0 -g" \
+            -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g"
+        ;;
+    release)
+        build_dir="$CLICKHOUSE_RELEASE_BUILD_DIR"
+        if [[ ! -f "$build_dir/CMakeCache.txt" ]]; then
+            cmake -S "$CLICKHOUSE_SOURCE_DIR" -B "$build_dir" \
+                -DCMAKE_BUILD_TYPE=RelWithDebInfo
+        fi
+        ;;
+esac
+
+cmake --build "$build_dir" --target "$target" "$@"
+
+if [[ "$selector" == "debug" \
+    && "$target" == "clickhouse" \
+    && "$CLICKHOUSE_GENERATE_DSYM" != "0" \
+    && "$(uname -s)" == "Darwin" ]]; then
+    clickhouse_binary="$build_dir/programs/clickhouse"
+    dsym_path="$clickhouse_binary.dSYM"
+    dsym_tmp="$dsym_path.tmp.$$"
+
+    if [[ ! -x "$clickhouse_binary" ]]; then
+        echo "missing ClickHouse binary after build: $clickhouse_binary" >&2
+        exit 1
+    fi
+
+    if ! command -v xcrun >/dev/null 2>&1; then
+        echo "xcrun is required to generate $dsym_path" >&2
+        exit 1
+    fi
+
+    echo "Generating matching debug symbols: $dsym_path"
+    rm -rf "$dsym_tmp"
+    trap 'rm -rf "$dsym_tmp"' EXIT
+    xcrun dsymutil "$clickhouse_binary" -o "$dsym_tmp"
+    rm -rf "$dsym_path"
+    mv "$dsym_tmp" "$dsym_path"
+    trap - EXIT
+
+    binary_uuid="$(xcrun dwarfdump --uuid "$clickhouse_binary")"
+    dsym_uuid="$(xcrun dwarfdump --uuid "$dsym_path")"
+    echo "$binary_uuid"
+    echo "$dsym_uuid"
+fi

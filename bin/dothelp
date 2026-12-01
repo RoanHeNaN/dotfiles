@@ -17,7 +17,8 @@ note() { printf '  %s%s%s\n' "$dim" "$1" "$reset"; }
 printf '%sdotfiles commands%s  %s(~/code/dotfiles/bin, on PATH)%s\n' "$bold" "$reset" "$dim" "$reset"
 
 hdr "ClickHouse"
-row "deploy-ch"              "Prepare ~/workspace/clickhouse layout + link the built binary"
+row "build-ch [debug|release]" "Build ClickHouse; debug configures -O0 -g"
+row "deploy-ch [debug|release]" "Link built binary; add 'override' to wipe workspace data"
 row "start-ch [TARGET]"      "Start node(s); TARGET = all | node1 | node2 | single"
 row "stop-ch [--force] [T]"  "Stop node(s)"
 row "restart-ch [TARGET]"    "Restart node(s)"
@@ -27,6 +28,7 @@ row "configure-ch-s3-minio"  "Point node(s) at local MinIO as an S3 disk + 10Gi 
 row "help-ch"                "ClickHouse-specific help"
 
 hdr "ZooKeeper"
+row "deploy-zk [override]"   "Check ZooKeeper workspace; override deletes data/log state"
 row "start-zk / stop-zk"     "Start / stop the local ZooKeeper used by ClickHouse cluster"
 row "restart-zk / status-zk" "Restart / show ZooKeeper status"
 

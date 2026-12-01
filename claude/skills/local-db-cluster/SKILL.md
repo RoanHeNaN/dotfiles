@@ -3,10 +3,10 @@ name: local-db-cluster
 description: >-
   Spin up, manage, and inspect a local Doris or ClickHouse cluster for debugging
   freshly built code. Use when the user wants to start/stop/restart/rebuild a
-  local Doris (FE/BE) or ClickHouse (+ ZooKeeper, MinIO/S3) cluster, deploy a
+  local Doris (FE/BE) or ClickHouse (+ ZooKeeper, MinIO/S3) cluster, build or deploy a
   newly built binary into the workspace, connect a SQL client, check ports or
   status, or otherwise drive the cluster commands provided by ~/code/dotfiles
-  (deploy-ch, start-ch, rebuild-doris, client-doris, client-ch, etc.).
+  (build-ch, deploy-ch, start-ch, rebuild-doris, client-doris, client-ch, etc.).
 ---
 
 # local-db-cluster
@@ -69,10 +69,22 @@ Workspace: `~/workspace/clickhouse`. The binary is a symlink at
 (`~/code/ClickHouse/build/programs/clickhouse` by default). A multi-node
 cluster (node1/node2) uses ZooKeeper; a single node does not.
 
-### Deploy a freshly built binary (run after every rebuild)
-`deploy-ch` — prepares the workspace layout and re-links `bin/clickhouse` to
-the built binary. **Re-run this whenever you rebuild ClickHouse** so the new
-binary is used.
+### Build and deploy a freshly built binary
+`build-ch debug [target]` — configures `~/code/ClickHouse/build-debug` with
+`-O0 -g` and builds the target (`clickhouse` by default).
+
+`build-ch release [target]` — builds the existing `~/code/ClickHouse/build`
+tree, configuring it as `RelWithDebInfo` only if missing.
+
+`deploy-ch [debug|release] [override]` — prepares the workspace layout and
+re-links `bin/clickhouse` to the built binary (`debug` →
+`build-debug/programs/clickhouse`, `release` → `build/programs/clickhouse`).
+**Re-run this whenever you rebuild ClickHouse** so the new binary is used.
+`override` deletes workspace `storage/`, `logs/`, `run/` first; it refuses if
+any node is running or the target binary is missing.
+
+`deploy-zk [override]` — checks the ZooKeeper install/config and creates data
+dirs; `override` wipes ZK data/txn-log/logs (refuses while ZK is running).
 
 ### Bring it up
 - `start-zk` — start ZooKeeper (needed only for the node1/node2 cluster).

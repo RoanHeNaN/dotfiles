@@ -277,13 +277,19 @@ expected under:
 Run or refresh the workspace:
 
 ```bash
+build-ch debug      # configure build-debug with -O0 -g, then build clickhouse
 bash ~/code/dotfiles/install/clickhouse-workspace.sh
+deploy-ch debug      # link ~/code/ClickHouse/build-debug/programs/clickhouse
+deploy-ch release    # link ~/code/ClickHouse/build/programs/clickhouse
+deploy-ch debug override
+    # delete current workspace storage/logs/run, then link debug binary
 ```
 
 Useful environment overrides:
 
 - `CLICKHOUSE_WORKSPACE=/path/to/workspace`
 - `CLICKHOUSE_BINARY=/path/to/clickhouse`
+- `CLICKHOUSE_SOURCE_DIR=/path/to/ClickHouse`
 - `CLICKHOUSE_BUILD_DIR=/path/to/ClickHouse/build`
 - `ZOOKEEPER_HOME=/path/to/apache-zookeeper-*-bin`
 
@@ -294,20 +300,22 @@ After reloading shell, these helpers are available:
 - Shell functions in `bashrc.d/50-clickhouse.sh`:
   - `cch` - `cd ~/workspace/clickhouse`
   - `czk` - `cd ~/workspace/zookeeper`
+  - `build_ch` - wrapper for `bin/build-ch`
   - `deploy_ch` - wrapper for `bin/deploy-ch`
   - `start_ch` / `stop_ch` / `restart_ch` / `status_ch`
-  - `start_zk` / `stop_zk` / `restart_zk` / `status_zk`
+  - `deploy_zk` / `start_zk` / `stop_zk` / `restart_zk` / `status_zk`
   - `client_ch` - connect with `clickhouse client`
   - `help_ch` - show ClickHouse shortcut usage
 - Executables in `bin/`:
-  - `deploy-ch` - prepare workspace and binary symlink
+  - `build-ch [debug|release] [target]` - build ClickHouse; `debug` configures `build-debug` with `-O0 -g`
+  - `deploy-ch [debug|release] [override]` - prepare workspace and binary symlink; `override` deletes workspace `storage/`, `logs/`, and `run/`
   - `start-ch [all|node1|node2|single]`
   - `stop-ch [--force] [all|node1|node2|single]`
   - `restart-ch [all|node1|node2|single]`
   - `status-ch [all|node1|node2|single]`
   - `client-ch [node1|node2|single] [clickhouse-client args...]`
   - `help-ch`
-  - `start-zk`, `stop-zk`, `restart-zk`, `status-zk`
+  - `deploy-zk [override]`, `start-zk`, `stop-zk`, `restart-zk`, `status-zk`
 
 When `node1.xml` or `node2.xml` exists, `start-ch` defaults to `all`.
 Use `start-ch single` to start `conf/config.xml`.

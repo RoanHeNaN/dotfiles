@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_clickhouse-common.sh"
+
+usage() {
+    cat <<'EOF'
+Usage: deploy-zk [override]
+
+Check the local ZooKeeper workspace used by ClickHouse.
+
+Data options:
+  override   delete current ZooKeeper data/log state
+
+Environment overrides:
+  ZOOKEEPER_HOME=/path/to/apache-zookeeper-*-bin
+EOF
+}
+
+safe_rm_dir() {
+    local path="$1"
+    local zk_home="$2"
+
+    if [[ -z "$path" ]]; then
+        return 0
+    fi
+
+    case "$path" in
+        ""|"/"|"$HOME"|"$HOME/"|"/Users"|"/Users/"|"/private"|"/private/")
+            echo "refusing to delete unsafe ZooKeeper path: $path" >&2
+            return 1
+            ;;
+    esac
+
+    if [[ "$path" != "$zk_home"/* ]]; then
+        echo "refusing to delete path outside ZooKeeper home: $path" >&2
+        echo "ZooKeeper home: $zk_home" >&2
+        return 1
+    fi
+
+    if [[ -e "$path" || -L "$path" ]]; then
+        echo "Deleting ZooKeeper path: $path"
+        rm -rf "$path"
+    fi
+}
+
+override_data=0
+
+while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+        override)
+            override_data=1
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "unknown deploy-zk option: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+    shift
+done
+
+zk_home="$(clickhouse_zookeeper_home)"
+server_script="$(zookeeper_server_script)"
+config_file="$(zookeeper_config_path)"
+data_dir="$(zookeeper_conf_get dataDir "$zk_home/data")"
+data_log_dir="$(zookeeper_conf_get dataLogDir "")"
+logs_dir="$zk_home/logs"
+
+if [[ ! -x "$server_script" ]]; then
+    echo "missing executable ZooKeeper server script: $server_script" >&2
+    exit 1
+fi
+if [[ ! -f "$config_file" ]]; then
+    echo "missing ZooKeeper config: $config_file" >&2
+    exit 1
+fi
+
+if [[ "$override_data" -eq 1 ]]; then
+    if zookeeper_is_running; then
+        echo "refusing to override ZooKeeper data while ZooKeeper is running" >&2
+        echo "run: stop-zk" >&2
+        exit 1
+    fi
+
+    safe_rm_dir "$data_dir" "$zk_home"
+    if [[ -n "$data_log_dir" && "$data_log_dir" != "$data_dir" ]]; then
+        safe_rm_dir "$data_log_dir" "$zk_home"
+    fi
+    safe_rm_dir "$logs_dir" "$zk_home"
+fi
+
+mkdir -p "$data_dir" "$logs_dir"
+if [[ -n "$data_log_dir" ]]; then
+    mkdir -p "$data_log_dir"
+fi
+
+echo "ZooKeeper workspace is ready at: $zk_home"
+echo "Config: $config_file"
+echo "Data:   $data_dir"
+if [[ -n "$data_log_dir" ]]; then
+    echo "Txn log: $data_log_dir"
+fi

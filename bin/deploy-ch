@@ -4,6 +4,111 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+CLICKHOUSE_SOURCE_DIR="${CLICKHOUSE_SOURCE_DIR:-$HOME/code/ClickHouse}"
 
+usage() {
+    cat <<'EOF'
+Usage: deploy-ch [debug|release] [override]
+
+Prepare ~/workspace/clickhouse and link bin/clickhouse to a built binary.
+
+Build selectors:
+  debug      use ~/code/ClickHouse/build-debug/programs/clickhouse
+  release    use ~/code/ClickHouse/build/programs/clickhouse
+
+Data options:
+  override   delete current ClickHouse workspace data before deploying
+
+Environment overrides:
+  CLICKHOUSE_BINARY=/path/to/clickhouse       exact binary path, highest priority
+  CLICKHOUSE_SOURCE_DIR=/path/to/ClickHouse   source tree for debug/release
+  CLICKHOUSE_BUILD_DIR=/path/to/build         default deploy-ch build dir
+EOF
+}
+
+reset_clickhouse_workspace_data() {
+    local workspace_dir="$1"
+
+    case "$workspace_dir" in
+        ""|"/"|"$HOME"|"$HOME/"|"/Users"|"/Users/"|"/private"|"/private/")
+            echo "refusing to delete unsafe ClickHouse workspace path: $workspace_dir" >&2
+            return 1
+            ;;
+    esac
+
+    echo "Deleting ClickHouse workspace data under: $workspace_dir"
+    rm -rf \
+        "$workspace_dir/storage" \
+        "$workspace_dir/logs" \
+        "$workspace_dir/run"
+}
+
+build_selector=""
+override_data=0
+
+while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+        debug|release)
+            if [[ -n "$build_selector" && "$build_selector" != "$1" ]]; then
+                echo "conflicting deploy-ch build selectors: $build_selector and $1" >&2
+                usage >&2
+                exit 2
+            fi
+            build_selector="$1"
+            ;;
+        override)
+            override_data=1
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "unknown deploy-ch option: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+    shift
+done
+
+case "$build_selector" in
+    debug)
+        if [[ -z "${CLICKHOUSE_BINARY:-}" ]]; then
+            export CLICKHOUSE_BINARY="$CLICKHOUSE_SOURCE_DIR/build-debug/programs/clickhouse"
+        fi
+        ;;
+    release)
+        if [[ -z "${CLICKHOUSE_BINARY:-}" ]]; then
+            export CLICKHOUSE_BINARY="$CLICKHOUSE_SOURCE_DIR/build/programs/clickhouse"
+        fi
+        ;;
+esac
+
+source "$SCRIPT_DIR/_clickhouse-common.sh"
 source "$DOTFILES_DIR/install/clickhouse-workspace.sh"
-install_clickhouse_workspace "$@"
+
+if [[ "$override_data" -eq 1 ]]; then
+    target_binary="$(_clickhouse_find_built_binary)"
+    if [[ ! -x "$target_binary" ]]; then
+        echo "refusing to override data: ClickHouse binary not found or not executable: $target_binary" >&2
+        echo "build it first (e.g. build-ch ${build_selector:-debug}) or set CLICKHOUSE_BINARY" >&2
+        exit 1
+    fi
+
+    running_nodes=""
+    for node in single node1 node2; do
+        if clickhouse_is_running "$node"; then
+            running_nodes="${running_nodes:+$running_nodes }$node"
+        fi
+    done
+    if [[ -n "$running_nodes" ]]; then
+        echo "refusing to override data while ClickHouse is running: $running_nodes" >&2
+        echo "run: stop-ch all" >&2
+        exit 1
+    fi
+
+    reset_clickhouse_workspace_data "$(clickhouse_workspace_dir)"
+fi
+
+install_clickhouse_workspace
