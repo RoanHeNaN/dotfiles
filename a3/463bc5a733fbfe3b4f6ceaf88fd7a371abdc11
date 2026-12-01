@@ -1,0 +1,19 @@
+vim/vimrc
+  s_50c4cabbc23413::t_7f7b8fb3e688d5 8-10,35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "a3463bc5a733fbfe3b4f6ceaf88fd7a371abdc11",
+  "prompts": {},
+  "sessions": {
+    "s_50c4cabbc23413": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c620145-867c-4498-a976-1a574798177f",
+        "model": "unknown"
+      },
+      "human_author": "zhiqiang-hhhh <seuhezhiqiang@163.com>"
+    }
+  }
+}
