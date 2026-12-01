@@ -1,0 +1,19 @@
+bin/_doris-common.sh
+  s_50c4cabbc23413::t_303d4215abe9d2 53,61,75,81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "a0ba802dba557cd68484c17bf0d1900d9d8856fb",
+  "prompts": {},
+  "sessions": {
+    "s_50c4cabbc23413": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c620145-867c-4498-a976-1a574798177f",
+        "model": "unknown"
+      },
+      "human_author": "zhiqiang-hhhh <seuhezhiqiang@163.com>"
+    }
+  }
+}
