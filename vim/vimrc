@@ -5,6 +5,9 @@ set nocompatible
 syntax on
 filetype plugin indent on
 
+" Use Space as the leader key.
+let mapleader = " "
+
 " ---- sensible general defaults ----
 set number
 set hidden
@@ -29,7 +32,7 @@ packadd! matchit
 " ---- copying without the line-number gutter ----
 " vim has +clipboard, so copy via vim itself instead of terminal mouse + Cmd+C
 " (terminal selection drags the number gutter along; vim's never does).
-"   visual-select, then <leader>y  -> copies selection to the macOS clipboard
+"   visual-select, then Space y  -> copies selection to the macOS clipboard
 vnoremap <leader>y "+y
 
 " ============================================================
