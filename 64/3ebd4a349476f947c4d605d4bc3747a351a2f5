@@ -1,0 +1,19 @@
+iterm2/settings/com.googlecode.iterm2.plist
+  s_50c4cabbc23413::t_78916d2b8fd46a 29-59,66-67,110-1237,1239-1325,1327,1329-1358,2305-2307,2326,2339,2394,2507-2553,2609-2612,14130-14162,14164
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "643ebd4a349476f947c4d605d4bc3747a351a2f5",
+  "prompts": {},
+  "sessions": {
+    "s_50c4cabbc23413": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c620145-867c-4498-a976-1a574798177f",
+        "model": "unknown"
+      },
+      "human_author": "zhiqiang-hhhh <seuhezhiqiang@163.com>"
+    }
+  }
+}
