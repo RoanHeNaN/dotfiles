@@ -50,6 +50,7 @@ doris_component_home() {
 doris_restart_component() {
     local component="$1"
     shift
+    local component_label
 
     local home_dir
     local bin_dir
@@ -57,6 +58,7 @@ doris_restart_component() {
     local stop_script
 
     home_dir="$(doris_component_home "$component")"
+    component_label="$(printf '%s' "$component" | tr '[:lower:]' '[:upper:]')"
     bin_dir="$home_dir/bin"
     start_script="$bin_dir/start_${component}.sh"
     stop_script="$bin_dir/stop_${component}.sh"
@@ -70,13 +72,13 @@ doris_restart_component() {
         return 1
     fi
 
-    echo "Restarting Doris ${component^^} at: $home_dir"
+    echo "Restarting Doris ${component_label} at: $home_dir"
     if ! "$stop_script"; then
         echo "WARN: stop_${component}.sh returned non-zero, continuing start" >&2
     fi
 
     if [[ "$#" -eq 0 ]]; then
-        echo "Starting Doris ${component^^} in daemon mode"
+        echo "Starting Doris ${component_label} in daemon mode"
         "$start_script" --daemon
     else
         "$start_script" "$@"
