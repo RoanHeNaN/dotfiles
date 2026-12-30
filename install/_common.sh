@@ -96,7 +96,7 @@ ensure_bashrc() {
 # Managed by https://github.com/zhiqiang-hhhh/dotfiles
 # Do not edit this block manually.
 export DOTFILES_DIR="$HOME/code/dotfiles"
-if [[ -d "$DOTFILES_DIR/bashrc.d" ]]; then
+if [[ -n "${BASH_VERSION:-}" && -d "$DOTFILES_DIR/bashrc.d" ]]; then
     for _dotfile in "$DOTFILES_DIR/bashrc.d"/*.sh; do
         [[ -f "$_dotfile" ]] && source "$_dotfile"
     done

@@ -341,7 +341,7 @@ setup_bash() {
 # Managed by https://github.com/zhiqiang-hhhh/dotfiles
 # Do not edit this block manually.
 export DOTFILES_DIR="$HOME/code/dotfiles"
-if [[ -d "$DOTFILES_DIR/bashrc.d" ]]; then
+if [[ -n "${BASH_VERSION:-}" && -d "$DOTFILES_DIR/bashrc.d" ]]; then
     for _dotfile in "$DOTFILES_DIR/bashrc.d"/*.sh; do
         [[ -f "$_dotfile" ]] && source "$_dotfile"
     done
@@ -372,10 +372,12 @@ setup_tools() {
     echo "  7) GitHub CLI (gh, binary only)"
     echo "  8) ripgrep"
     echo "  9) Monitoring stack (Prometheus + Grafana + Node Exporter)"
+    echo "  c) CMake (includes CTest and CPack)"
+    echo "  j) Ninja"
     echo "  a) All of the above"
     echo "  n) Skip all"
     echo
-    read -rp "Which tools to install? [a/1/2/3/4/5/6/7/8/9/n] " tools_choice
+    read -rp "Which tools to install? [a/1/2/3/4/5/6/7/8/9/c/j/n] " tools_choice
     tools_choice="${tools_choice:-a}"
 
     case "$tools_choice" in
@@ -424,6 +426,12 @@ setup_tools() {
             fi
             ;;
     esac
+    if [[ "$tools_choice" == [aA] || "$tools_choice" == *[cC]* ]]; then
+        source "$DOTFILES_DIR/install/cmake.sh" && install_cmake || warn "CMake installation had issues"
+    fi
+    if [[ "$tools_choice" == [aA] || "$tools_choice" == *[jJ]* ]]; then
+        source "$DOTFILES_DIR/install/ninja.sh" && install_ninja || warn "Ninja installation had issues"
+    fi
 }
 
 # ============================================================
@@ -574,13 +582,13 @@ print_summary() {
     echo "Directory structure:"
     echo "  ~/code/        - Your code repositories"
     echo "  ~/workspace/   - Project deployment & runtime directories"
-    echo "  ~/tools/       - Build tools (JDK, Maven, ldb_toolchain)"
+    echo "  ~/tools/       - Build tools (JDK, Maven, CMake, Ninja, ldb_toolchain)"
     echo "  ~/bin/         - Your custom scripts"
     echo "  ~/downloads/   - Downloaded archives & prebuilts"
     echo
     echo "Dotfiles location: $DOTFILES_DIR"
     echo
-    echo "Quick commands (after reloading shell config):"
+    echo "Quick commands (Bash or enhanced Zsh):"
     echo "  c <dir>     - cd to ~/code/<dir>      (Tab completion)"
     echo "  w <dir>     - cd to ~/workspace/<dir>  (Tab completion)"
     echo "  t <dir>     - cd to ~/tools/<dir>      (Tab completion)"
@@ -588,15 +596,17 @@ print_summary() {
     echo "  mkcd <dir>  - mkdir + cd"
     echo "  extract <f> - extract any archive"
     echo
-    echo "To apply changes now, run:"
-    echo
-    echo "  source ~/.bashrc   # bash"
-    echo "  source ~/.zshrc    # zsh PATH"
+    case "${SHELL:-}" in
+        */zsh)  echo "Open a new Zsh session to load changes." ;;
+        */bash) echo "To reload Bash, run: source ~/.bashrc" ;;
+        *)      echo "Open a new terminal to apply changes." ;;
+    esac
     echo
     echo "To add more repos later, edit:"
     echo "  $DOTFILES_DIR/repos.conf"
     echo
     echo "To re-run individual installers:"
+    echo "  bash $DOTFILES_DIR/install/zsh.sh"
     echo "  bash $DOTFILES_DIR/install/java.sh"
     echo "  bash $DOTFILES_DIR/install/maven.sh"
     echo "  bash $DOTFILES_DIR/install/ldb_toolchain.sh"
@@ -605,6 +615,8 @@ print_summary() {
     echo "  bash $DOTFILES_DIR/install/rclone.sh"
     echo "  bash $DOTFILES_DIR/install/gh.sh"
     echo "  bash $DOTFILES_DIR/install/ripgrep.sh"
+    echo "  bash $DOTFILES_DIR/install/cmake.sh"
+    echo "  bash $DOTFILES_DIR/install/ninja.sh"
     echo "  bash $DOTFILES_DIR/install/kitty.sh"
     echo "  bash $DOTFILES_DIR/install/iterm2.sh"
     echo "  bash $DOTFILES_DIR/install/monitoring.sh"
@@ -640,6 +652,9 @@ main() {
     setup_clone_dotfiles    # Step 4
     setup_git_config        # Step 5
     setup_bash              # Step 6
+    if command -v zsh >/dev/null && confirm "Configure Zsh with Starship, autosuggestions and syntax highlighting?"; then
+        source "$DOTFILES_DIR/install/zsh.sh" && install_zsh || warn "Zsh setup failed"
+    fi
     setup_tools             # Step 7
     setup_repos             # Step 8
     setup_doris_thirdparty  # Step 9
@@ -648,4 +663,8 @@ main() {
     print_summary           # Done
 }
 
-main "$@"
+# Parse the exit with main so Bash cannot read a changed file after setup.
+{
+    main "$@"
+    exit "$?"
+}

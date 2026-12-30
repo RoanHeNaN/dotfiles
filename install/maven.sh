@@ -48,8 +48,11 @@ install_maven() {
         fi
     fi
 
-    local download_url="https://dlcdn.apache.org/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
-    local tmp_file="/tmp/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
+    local download_url="https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
+    local tmp_dir tmp_file
+    mkdir -p "$TOOLS_DIR" || return 1
+    tmp_dir="$(mktemp -d "$TOOLS_DIR/.maven.XXXXXX")" || return 1
+    tmp_file="$tmp_dir/maven.tar.gz"
 
     info "Downloading Maven ${MAVEN_VERSION}..."
     if command -v curl &>/dev/null; then
@@ -57,22 +60,24 @@ install_maven() {
     elif command -v wget &>/dev/null; then
         wget -q "$download_url" -O "$tmp_file"
     else
-        warn "Neither curl nor wget found. Please install Maven manually."
+        warn "Neither curl nor wget found."
+        false
+    fi || {
+        warn "Maven download failed."
+        rm -rf "$tmp_dir"
+        return 1
+    }
+
+    local extracted="$tmp_dir/apache-maven-$MAVEN_VERSION"
+    if ! tar -xzf "$tmp_file" -C "$tmp_dir" || [[ ! -x "$extracted/bin/mvn" ]]; then
+        warn "Invalid Maven archive."
+        rm -rf "$tmp_dir"
         return 1
     fi
-
-    info "Extracting to $MAVEN_INSTALL_DIR..."
-    mkdir -p "$TOOLS_DIR"
-    rm -rf "$MAVEN_INSTALL_DIR"
-    tar -xzf "$tmp_file" -C "$TOOLS_DIR"
-    mv "$TOOLS_DIR/apache-maven-${MAVEN_VERSION}" "$MAVEN_INSTALL_DIR"
-    rm -f "$tmp_file"
-
-    if [[ -x "$MAVEN_INSTALL_DIR/bin/mvn" ]]; then
-        success "Maven installed: $("$MAVEN_INSTALL_DIR/bin/mvn" --version 2>&1 | head -1)"
-    else
-        warn "Maven installation may have failed, check $MAVEN_INSTALL_DIR"
-    fi
+    rm -rf "$MAVEN_INSTALL_DIR" || return 1
+    mv "$extracted" "$MAVEN_INSTALL_DIR" || return 1
+    rm -rf "$tmp_dir"
+    success "Maven $MAVEN_VERSION installed at $MAVEN_INSTALL_DIR"
 }
 
 # Run if executed directly

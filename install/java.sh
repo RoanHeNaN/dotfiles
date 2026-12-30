@@ -22,9 +22,9 @@ install_java() {
     echo
 
     # Check if java 17 is already available
-    if command -v java &>/dev/null; then
-        local java_ver
-        java_ver="$(java -version 2>&1 | head -1)"
+    local java_ver
+    if java_ver="$(java -version 2>&1)"; then
+        java_ver="${java_ver%%$'\n'*}"
         if echo "$java_ver" | grep -q '"17\.' ; then
             success "JDK 17 is already installed: $java_ver"
             return 0
@@ -61,26 +61,11 @@ install_java() {
     esac
 
     if [[ -z "$JAVA_URL" ]]; then
-        JAVA_URL="$(python3 - "$JAVA_VERSION" "$arch" "$os_name" <<'PY'
-import json
-import sys
-import urllib.request
-
-version, arch, os_name = sys.argv[1:4]
-url = f"https://api.adoptium.net/v3/assets/latest/{version}/hotspot?architecture={arch}&heap_size=normal&image_type=jdk&jvm_impl=hotspot&os={os_name}&project=jdk"
-with urllib.request.urlopen(url) as resp:
-    data = json.load(resp)
-pkg = data[0]["binary"]["package"]["link"]
-print(pkg)
-PY
-)" || {
-            warn "Failed to resolve JDK download URL."
-            return 1
-        }
+        JAVA_URL="https://api.adoptium.net/v3/binary/latest/$JAVA_VERSION/ga/$os_name/$arch/jdk/hotspot/normal/eclipse"
     fi
 
-    tmp_file="/tmp/jdk-${arch}-$$.tar.gz"
-    tmp_dir="$(mktemp -d)"
+    tmp_dir="$(mktemp -d)" || return 1
+    tmp_file="$tmp_dir/.jdk.tar.gz"
 
     info "Downloading JDK package..."
     info "URL: $JAVA_URL"
@@ -103,14 +88,24 @@ PY
     fi
 
     mkdir -p "$TOOLS_DIR"
-    rm -rf "$JAVA_INSTALL_DIR"
-    tar -xzf "$tmp_file" -C "$tmp_dir"
+    if ! tar -xzf "$tmp_file" -C "$tmp_dir"; then
+        warn "JDK extraction failed."
+        rm -rf "$tmp_dir"
+        return 1
+    fi
     extracted_dir="$(printf '%s\n' "$tmp_dir"/* | sed -n '1p')"
     java_home="$extracted_dir"
     if [[ -d "$extracted_dir/Contents/Home" ]]; then
         java_home="$extracted_dir/Contents/Home"
     fi
-    mv "$java_home" "$JAVA_INSTALL_DIR"
+    if [[ ! -x "$java_home/bin/javac" ]]; then
+        warn "JDK archive is missing javac."
+        rm -rf "$tmp_dir"
+        return 1
+    fi
+    rm -rf "$JAVA_INSTALL_DIR" || return 1
+    mv "$java_home" "$JAVA_INSTALL_DIR" || return 1
+    export JAVA_HOME="$JAVA_INSTALL_DIR"
     rm -f "$tmp_file"
     rm -rf "$tmp_dir"
 

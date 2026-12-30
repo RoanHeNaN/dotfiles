@@ -60,11 +60,39 @@ This script will guide you through:
 - setting up SSH key and git config
 - cloning this repo to `~/code/dotfiles`
 - configuring shell PATH (`~/.zshrc` for zsh, `~/.bashrc` for bash helpers)
-- optional tool installation (JDK, Maven, ldb_toolchain, Go, anaconda/conda, rclone, GitHub CLI, ripgrep)
+- optional tool installation (JDK, Maven, ldb_toolchain, Go, anaconda/conda, rclone, GitHub CLI, ripgrep, CMake, Ninja)
 - optional monitoring stack installation (Prometheus, Grafana, Node Exporter)
 - cloning repos from `repos.conf`
 - optional Doris thirdparty setup
 - optional Doris workspace runtime setup (`~/workspace/doris`)
+
+### Interactive Zsh
+
+Run `bash install/zsh.sh` from the checkout at `~/code/dotfiles`, or accept
+the Zsh prompt during bootstrap. Open a new terminal afterward. The installer
+backs up the existing Zsh configuration before appending a managed block.
+Starship and the two plugins live in `~/tools/zsh`. No special font is needed.
+
+Use Tab after `c`, `w` or `t` to complete directories under `~/code`,
+`~/workspace` or `~/tools`. Right Arrow accepts a history suggestion.
+Zsh shares the common aliases, paths and utilities with Bash. Customize
+the prompt in `zsh/starship.toml` or supply your own `~/.config/starship.toml`.
+Remove the interactive Zsh block in `~/.zshrc` to disable these additions.
+
+### CMake and Ninja
+
+Select `cj` in bootstrap step 7 for both tools, or run them separately.
+
+```bash
+bash install/cmake.sh
+bash install/ninja.sh
+```
+
+The installers use official macOS and Linux binaries for x86_64 and ARM64.
+They link `cmake`, `ctest`, `cpack` and `ninja` from `~/tools` into `~/bin`.
+Open a new Bash or Zsh session to pick up PATH changes. Existing installations
+are reused. Set `CMAKE_VERSION` or `NINJA_VERSION` without a leading `v` to
+select a version on first install. Ninja extraction requires `unzip`.
 
 ## Safer alternative (download then inspect)
 

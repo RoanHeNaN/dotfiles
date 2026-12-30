@@ -56,19 +56,29 @@ _extract_zst_tar() {
     local archive="$1"
     local dst="$2"
 
-    if tar --help 2>/dev/null | grep -q -- '--zstd'; then
-        tar --zstd -xf "$archive" -C "$dst"
-        return 0
-    fi
-
     if command -v zstd &>/dev/null; then
         zstd -dc "$archive" | tar -xf - -C "$dst"
-        return 0
+        return $?
+    fi
+    if tar -tf "$archive" >/dev/null 2>&1; then
+        tar -xf "$archive" -C "$dst"
+        return $?
     fi
 
-    warn "Cannot extract .tar.zst: neither 'tar --zstd' nor 'zstd' is available."
-    warn "Please provide 'zstd' in your user environment and rerun this installer."
-    return 1
+    # Both payloads share a temporary directory removed by _extract_conda_package.
+    local deps="${archive%/*}/deps"
+    if [[ ! -d "$deps/zstandard" ]]; then
+        info "Installing a temporary Python zstandard wheel for extraction..."
+        python3 -m pip install --only-binary=:all: --target "$deps" zstandard || {
+            warn "Install zstd or enable Python pip to unpack this package."
+            return 1
+        }
+    fi
+    PYTHONPATH="$deps" python3 -c '
+import sys, zstandard
+with open(sys.argv[1], "rb") as src:
+    zstandard.ZstdDecompressor().copy_stream(src, sys.stdout.buffer)
+' "$archive" | tar -xf - -C "$dst"
 }
 
 _extract_conda_package() {
@@ -263,48 +273,47 @@ install_anaconda() {
         return 1
     fi
 
-    rm -rf "$ANACONDA_INSTALL_DIR"
-    mkdir -p "$ANACONDA_INSTALL_DIR"
-
+    local staged
+    mkdir -p "$TOOLS_DIR" || return 1
+    staged="$(mktemp -d "$TOOLS_DIR/.conda.XXXXXX")" || return 1
     case "$ANACONDA_URL" in
         *.tar.bz2)
-            tar -xjf "$tmp_file" -C "$ANACONDA_INSTALL_DIR"
+            tar -xjf "$tmp_file" -C "$staged"
             ;;
         *.conda)
             info "Extracting .conda package..."
-            if ! _extract_conda_package "$tmp_file" "$ANACONDA_INSTALL_DIR"; then
-                rm -f "$tmp_file"
-                return 1
-            fi
+            _extract_conda_package "$tmp_file" "$staged"
             ;;
         *)
             warn "Unexpected package format: $ANACONDA_URL"
-            rm -f "$tmp_file"
-            return 1
+            false
             ;;
-    esac
-
+    esac || {
+        warn "Conda extraction failed."
+        rm -rf "$staged"
+        rm -f "$tmp_file"
+        return 1
+    }
     rm -f "$tmp_file"
 
-    # Some conda-standalone builds ship as standalone_conda/conda.exe.
-    # Normalize to ~/tools/anaconda/bin/conda so PATH setup remains stable.
-    if [[ ! -x "$ANACONDA_BIN_DIR/conda" ]]; then
-        mkdir -p "$ANACONDA_BIN_DIR"
-        if [[ -f "$ANACONDA_INSTALL_DIR/standalone_conda/conda.exe" ]]; then
-            install -m 755 "$ANACONDA_INSTALL_DIR/standalone_conda/conda.exe" "$ANACONDA_BIN_DIR/conda"
-        elif [[ -f "$ANACONDA_INSTALL_DIR/standalone_conda/conda" ]]; then
-            install -m 755 "$ANACONDA_INSTALL_DIR/standalone_conda/conda" "$ANACONDA_BIN_DIR/conda"
-        elif [[ -f "$ANACONDA_INSTALL_DIR/conda" ]]; then
-            install -m 755 "$ANACONDA_INSTALL_DIR/conda" "$ANACONDA_BIN_DIR/conda"
+    # Normalize standalone builds before replacing an existing installation.
+    local candidate
+    for candidate in "$staged/standalone_conda/conda.exe" "$staged/standalone_conda/conda" "$staged/conda"; do
+        [[ -x "$staged/bin/conda" ]] && break
+        if [[ -f "$candidate" ]]; then
+            mkdir -p "$staged/bin" && install -m 755 "$candidate" "$staged/bin/conda" || break
         fi
-    fi
+    done
 
-    if [[ -x "$ANACONDA_BIN_DIR/conda" ]]; then
+    if [[ -x "$staged/bin/conda" ]]; then
+        rm -rf "$ANACONDA_INSTALL_DIR" || return 1
+        mv "$staged" "$ANACONDA_INSTALL_DIR" || return 1
         success "conda installed: $ANACONDA_BIN_DIR/conda"
         "$ANACONDA_BIN_DIR/conda" --version || true
         _configure_conda_bash_hook
     else
-        warn "conda installation may have failed, binary not found"
+        rm -rf "$staged"
+        warn "Conda binary missing from archive."
         return 1
     fi
 }

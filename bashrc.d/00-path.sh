@@ -44,20 +44,23 @@ fi
 # Local bin (pip, etc.)
 [[ -d "$HOME/.local/bin" ]] && export PATH="$HOME/.local/bin:$PATH"
 
+# Zsh has a native unique array tied to PATH.
+if [[ -n "${ZSH_VERSION:-}" ]]; then
+    typeset -gU path PATH
+    return 0
+fi
+
 # Deduplicate PATH entries while preserving order
 _dedupe_path() {
-    local IFS=':'
-    local -a new_path=()
-    local -A seen=()
-    for dir in $PATH; do
-        if [[ -z "${seen[$dir]:-}" ]]; then
-            seen[$dir]=1
-            new_path+=("$dir")
-        fi
+    # macOS ships Bash 3.2, which lacks associative arrays.
+    local dir result=""
+    local -a dirs
+    IFS=: read -r -a dirs <<< "$PATH"
+    for dir in "${dirs[@]}"; do
+        [[ -z "$dir" || ":$result:" == *":$dir:"* ]] && continue
+        result="${result:+$result:}$dir"
     done
-    PATH="$(printf '%s:' "${new_path[@]}")"
-    PATH="${PATH%:}"  # Remove trailing colon
-    export PATH
+    export PATH="$result"
 }
 _dedupe_path
 unset -f _dedupe_path
