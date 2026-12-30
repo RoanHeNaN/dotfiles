@@ -3,7 +3,7 @@
 # bootstrap.sh - One-command development machine setup
 #
 # Usage:
-#   bash <(curl -fsSL https://raw.githubusercontent.com/zhiqiang-hhhh/dotfiles/main/bootstrap.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/RoanHeNaN/dotfiles/main/bootstrap.sh)
 #
 # What it does:
 #   1. Creates standard directory structure (~/code, ~/workspace, ~/tools, ~/bin)
@@ -29,7 +29,7 @@ set -euo pipefail
 # Configuration
 # ============================================================
 
-GITHUB_USER="zhiqiang-hhhh"
+GITHUB_USER="RoanHeNaN"
 DOTFILES_REPO="git@github.com:${GITHUB_USER}/dotfiles.git"
 DOTFILES_REPO_HTTPS="https://github.com/${GITHUB_USER}/dotfiles.git"
 DOTFILES_DIR="$HOME/code/dotfiles"
@@ -301,7 +301,7 @@ setup_zsh_path() {
     cat >> "$zshrc" << 'ZSHRC_BLOCK'
 
 # >>> dotfiles path >>>
-# Managed by https://github.com/zhiqiang-hhhh/dotfiles
+# Managed by https://github.com/RoanHeNaN/dotfiles
 # Do not edit this block manually.
 export DOTFILES_DIR="$HOME/code/dotfiles"
 [[ -d "$HOME/bin" ]] && export PATH="$HOME/bin:$PATH"
@@ -338,7 +338,7 @@ setup_bash() {
     cat >> "$bashrc" << 'BASHRC_BLOCK'
 
 # >>> dotfiles >>>
-# Managed by https://github.com/zhiqiang-hhhh/dotfiles
+# Managed by https://github.com/RoanHeNaN/dotfiles
 # Do not edit this block manually.
 export DOTFILES_DIR="$HOME/code/dotfiles"
 if [[ -n "${BASH_VERSION:-}" && -d "$DOTFILES_DIR/bashrc.d" ]]; then
@@ -634,7 +634,7 @@ main() {
     echo
     echo "  ┌──────────────────────────────────────────┐"
     echo "  │  Development Machine Bootstrap            │"
-    echo "  │  github.com/zhiqiang-hhhh/dotfiles        │"
+    echo "  │  github.com/RoanHeNaN/dotfiles            │"
     echo "  └──────────────────────────────────────────┘"
     echo
 

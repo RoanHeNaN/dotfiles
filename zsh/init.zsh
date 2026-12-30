@@ -7,7 +7,10 @@ source "$DOTFILES_DIR/bashrc.d/00-path.sh"
 source "$DOTFILES_DIR/bashrc.d/30-functions.sh"
 source "$DOTFILES_DIR/bashrc.d/10-aliases.sh"
 if [[ $OSTYPE == darwin* ]]; then
-    alias ll='ls -alhG' la='ls -AG' l='ls -CFG' lt='ls -alhtG'
+    # Match Starship's bold cyan directories, purple branches and green prompt.
+    export LSCOLORS='GxfxcxdxCxegedabagacad'
+    alias ls='ls -G'
+    alias ll='ls -alh' la='ls -A' l='ls -CF' lt='ls -alht'
     alias ports='lsof -nP -iTCP -sTCP:LISTEN'
 fi
 

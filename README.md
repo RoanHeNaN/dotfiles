@@ -50,7 +50,7 @@ iTerm2 also supports loading settings from a URL, but using the local repo path 
 You can run the bootstrap script directly from GitHub:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/zhiqiang-hhhh/dotfiles/main/bootstrap.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/RoanHeNaN/dotfiles/main/bootstrap.sh)
 ```
 
 This script will guide you through:
@@ -99,7 +99,7 @@ select a version on first install. Ninja extraction requires `unzip`.
 If you prefer not to execute remote content directly, download first:
 
 ```bash
-curl -fsSL -o /tmp/bootstrap.sh https://raw.githubusercontent.com/zhiqiang-hhhh/dotfiles/main/bootstrap.sh
+curl -fsSL -o /tmp/bootstrap.sh https://raw.githubusercontent.com/RoanHeNaN/dotfiles/main/bootstrap.sh
 bash /tmp/bootstrap.sh
 ```
 

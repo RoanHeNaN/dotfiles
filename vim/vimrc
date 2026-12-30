@@ -1,4 +1,4 @@
-" ~/.vimrc - managed by dotfiles (https://github.com/zhiqiang-hhhh/dotfiles)
+" ~/.vimrc - managed by dotfiles (https://github.com/RoanHeNaN/dotfiles)
 " Symlinked from vim/vimrc by install/vim.sh. Do not edit ~/.vimrc directly.
 
 set nocompatible

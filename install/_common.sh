@@ -49,7 +49,7 @@ ensure_zsh_path() {
     cat >> "$zshrc" << 'ZSHRC_BLOCK'
 
 # >>> dotfiles path >>>
-# Managed by https://github.com/zhiqiang-hhhh/dotfiles
+# Managed by https://github.com/RoanHeNaN/dotfiles
 # Do not edit this block manually.
 export DOTFILES_DIR="$HOME/code/dotfiles"
 [[ -d "$HOME/bin" ]] && export PATH="$HOME/bin:$PATH"
@@ -93,7 +93,7 @@ ensure_bashrc() {
     cat >> "$bashrc" << 'BASHRC_BLOCK'
 
 # >>> dotfiles >>>
-# Managed by https://github.com/zhiqiang-hhhh/dotfiles
+# Managed by https://github.com/RoanHeNaN/dotfiles
 # Do not edit this block manually.
 export DOTFILES_DIR="$HOME/code/dotfiles"
 if [[ -n "${BASH_VERSION:-}" && -d "$DOTFILES_DIR/bashrc.d" ]]; then
